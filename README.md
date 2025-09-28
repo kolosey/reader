@@ -1,26 +1,33 @@
-# Reader - iOS App for App Store
+# Language Reader - Foreign Language Learning App
 
-A beautiful and intuitive reading app for iOS that helps you organize, save, and read articles with ease.
+A beautiful and intuitive iOS app designed for reading foreign language articles with built-in translation capabilities. Perfect for language learners who want to practice reading in their target language.
 
 ## Features
 
-### 📖 Core Reading Features
-- **Article Management**: Save, organize, and manage your reading list
-- **Clean Reading Interface**: Distraction-free reading experience with elegant typography
-- **Search Functionality**: Find articles quickly by title, content, author, or tags
-- **Favorites System**: Mark articles as favorites for quick access
-- **Reading Time Estimation**: See estimated reading time for each article
+### 🌍 Language Learning Features
+- **Multi-Language Support**: Read articles in 20+ languages including Spanish, French, German, Japanese, and more
+- **Instant Translation**: Tap to translate any article to English or your preferred language
+- **Language Detection**: Automatic detection of source language
+- **Difficulty Levels**: Articles categorized by Beginner, Intermediate, and Advanced levels
+- **Language Flags**: Visual indicators showing the language of each article
 
-### 🏷️ Organization Features
-- **Tag System**: Organize articles with custom tags
-- **Author Tracking**: Keep track of article authors
-- **Date Management**: See when articles were added
-- **Smart Sorting**: Articles sorted by date with newest first
+### 📖 Reading Experience
+- **Clean Interface**: Distraction-free reading with elegant typography
+- **Side-by-Side Translation**: View original text alongside translation
+- **Reading Time Estimation**: Adjusted for foreign language reading speed
+- **Progress Tracking**: Visual indicators for reading progress
+
+### 🎯 Learning Tools
+- **Smart Filtering**: Filter by language, difficulty level, and favorites
+- **Search Functionality**: Find articles by title, content, author, or tags
+- **Favorites System**: Save your favorite articles for easy access
+- **Tag Organization**: Organize articles by topics and themes
 
 ### 💾 Data Management
-- **Persistent Storage**: All data saved locally using UserDefaults
-- **Sample Content**: Comes with sample articles to get you started
-- **Import/Export**: Share articles with others
+- **Local Storage**: All data saved locally for privacy
+- **Sample Content**: Pre-loaded articles in multiple languages
+- **Import Articles**: Add your own foreign language content
+- **Export/Share**: Share articles with other learners
 
 ### 🎨 User Interface
 - **Modern Design**: Built with SwiftUI for a native iOS experience
@@ -47,16 +54,39 @@ Reader/
 ├── ReaderApp.swift          # Main app entry point
 ├── ContentView.swift        # Main interface and navigation
 ├── DataManager.swift        # Data persistence and management
-├── Article.swift           # Article data model
+├── Article.swift           # Article data model with language support
+├── TranslationService.swift # Translation and language detection
 ├── Assets.xcassets/        # App icons and images
 ├── Info.plist             # App configuration
 └── Preview Content/        # SwiftUI preview assets
 ```
 
+### Supported Languages
+- 🇪🇸 Spanish (es)
+- 🇫🇷 French (fr)
+- 🇩🇪 German (de)
+- 🇮🇹 Italian (it)
+- 🇵🇹 Portuguese (pt)
+- 🇷🇺 Russian (ru)
+- 🇯🇵 Japanese (ja)
+- 🇰🇷 Korean (ko)
+- 🇨🇳 Chinese (zh)
+- 🇸🇦 Arabic (ar)
+- 🇮🇳 Hindi (hi)
+- 🇳🇱 Dutch (nl)
+- 🇸🇪 Swedish (sv)
+- 🇳🇴 Norwegian (no)
+- 🇩🇰 Danish (da)
+- 🇫🇮 Finnish (fi)
+- 🇵🇱 Polish (pl)
+- 🇹🇷 Turkish (tr)
+- 🇹🇭 Thai (th)
+- 🇻🇳 Vietnamese (vi)
+
 ## App Store Submission
 
 ### Bundle Configuration
-- **Bundle Identifier**: `com.yourcompany.Reader`
+- **Bundle Identifier**: `com.yourcompany.LanguageReader`
 - **Version**: 1.0
 - **Build**: 1
 - **Deployment Target**: iOS 17.0
@@ -68,22 +98,25 @@ The app includes all necessary App Store assets:
 - Privacy policy considerations
 
 ### App Store Categories
-- **Primary Category**: Books
-- **Secondary Category**: Productivity
+- **Primary Category**: Education
+- **Secondary Category**: Reference
 
 ### Privacy
 - **No Data Collection**: App stores all data locally
-- **No Network Requests**: Completely offline functionality
+- **Translation Privacy**: Translations processed locally when possible
 - **No Third-Party SDKs**: No external dependencies
+- **Offline First**: Works without internet connection
 
 ## Getting Started
 
 ### For Users
 1. Download from App Store
-2. Start reading sample articles
-3. Add your own articles using the + button
-4. Organize with tags and favorites
-5. Use search to find content quickly
+2. Browse sample articles in multiple languages
+3. Use filters to find articles by language or difficulty
+4. Tap "Show Translation" to see English translations
+5. Add your own foreign language articles
+6. Organize with tags and mark favorites
+7. Practice reading in your target language
 
 ### For Developers
 1. Open `Reader.xcodeproj` in Xcode
@@ -95,36 +128,39 @@ The app includes all necessary App Store assets:
 ## App Store Optimization
 
 ### Keywords
-- reading, articles, documents, notes, productivity, books, content management
+- language learning, foreign language, translation, reading, education, Spanish, French, German, Japanese, Korean, Chinese, multilingual
 
 ### Description Points
-- Organize your reading list
-- Clean, distraction-free interface
-- Search and tag system
+- Read articles in 20+ languages
+- Instant translation to English
+- Difficulty levels for all learners
 - Offline functionality
-- iPad optimized
+- Perfect for language practice
+- iPad optimized with split view
 
 ### Screenshots Needed
-1. Main article list view
-2. Article reading view
-3. Add article screen
-4. Search functionality
-5. Favorites view
-6. iPad split view
+1. Main article list with language flags
+2. Article reading with translation toggle
+3. Language and difficulty filters
+4. Add foreign language article screen
+5. Side-by-side translation view
+6. iPad split view with language learning features
 
 ## Future Enhancements
 
 ### Version 1.1
-- [ ] Text-to-speech functionality
+- [ ] Real translation API integration (Google Translate, Apple Translation)
+- [ ] Text-to-speech in multiple languages
+- [ ] Vocabulary highlighting and definitions
 - [ ] Reading progress tracking
-- [ ] Export to PDF
 - [ ] Cloud sync with iCloud
 
 ### Version 1.2
-- [ ] Reading themes and fonts
-- [ ] Highlighting and annotations
-- [ ] Reading statistics
-- [ ] Import from web URLs
+- [ ] Spaced repetition for vocabulary
+- [ ] Reading comprehension quizzes
+- [ ] Language-specific reading themes
+- [ ] Import from web URLs with language detection
+- [ ] Reading statistics and learning analytics
 
 ## Support
 

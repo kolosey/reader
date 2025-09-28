@@ -48,53 +48,96 @@ class DataManager: ObservableObject {
     private func loadSampleData() {
         articles = [
             Article(
-                title: "Welcome to Reader",
+                title: "Bienvenido a Reader",
                 content: """
-                This is your personal reading app! Here you can:
+                ¡Esta es tu aplicación de lectura personal! Aquí puedes:
                 
-                • Save articles and documents
-                • Organize your reading list
-                • Search through your content
-                • Enjoy a clean, distraction-free reading experience
+                • Guardar artículos y documentos
+                • Organizar tu lista de lectura
+                • Buscar en tu contenido
+                • Disfrutar de una experiencia de lectura limpia y sin distracciones
                 
-                Tap the + button to add your first article, or start reading one of the sample articles below.
+                Toca el botón + para agregar tu primer artículo, o comienza a leer uno de los artículos de muestra a continuación.
                 """,
                 author: "Reader App",
-                dateAdded: Date()
+                dateAdded: Date(),
+                sourceLanguage: "es",
+                targetLanguage: "en",
+                difficultyLevel: .beginner
             ),
             Article(
-                title: "Getting Started with iOS Development",
+                title: "Le Petit Prince",
                 content: """
-                iOS development with SwiftUI has revolutionized how we build mobile applications. The declarative syntax makes it easier than ever to create beautiful, responsive user interfaces.
+                Il était une fois un petit prince qui habitait une planète à peine plus grande que lui. Il avait besoin d'un ami.
                 
-                Key concepts to understand:
+                Sur sa planète, il y avait des volcans et une rose. La rose était très belle mais aussi très orgueilleuse. Le petit prince décida de voyager pour découvrir d'autres mondes.
                 
-                1. Views and ViewModifiers
-                2. State management with @State, @Binding, and @ObservedObject
-                3. Navigation with NavigationView and NavigationLink
-                4. Data persistence with Core Data or UserDefaults
-                
-                SwiftUI's preview system allows developers to see changes in real-time, making the development process much more efficient.
+                Il visita plusieurs planètes et rencontra des personnages étranges : un roi, un vaniteux, un buveur, un businessman, un allumeur de réverbères et un géographe.
                 """,
-                author: "iOS Developer",
-                dateAdded: Date().addingTimeInterval(-86400)
+                author: "Antoine de Saint-Exupéry",
+                dateAdded: Date().addingTimeInterval(-86400),
+                sourceLanguage: "fr",
+                targetLanguage: "en",
+                difficultyLevel: .intermediate
             ),
             Article(
-                title: "The Future of Mobile Reading",
+                title: "Die Zukunft des Lernens",
                 content: """
-                Mobile reading has evolved significantly over the past decade. With the rise of smartphones and tablets, people are consuming more content than ever before.
+                Technologie verändert die Art, wie wir lernen. Mit künstlicher Intelligenz und maschinellem Lernen können wir personalisierte Lernerfahrungen schaffen.
                 
-                Trends shaping the future:
+                Die Vorteile sind vielfältig:
                 
-                • Personalized content recommendations
-                • Interactive reading experiences
-                • Voice-to-text and text-to-speech integration
-                • Augmented reality for enhanced storytelling
+                • Anpassung an individuelle Lerngeschwindigkeiten
+                • Sofortiges Feedback und Korrekturen
+                • Zugang zu globalen Lernressourcen
+                • Interaktive und immersive Erfahrungen
                 
-                As technology continues to advance, we can expect even more innovative ways to consume and interact with written content.
+                Die Zukunft des Lernens liegt in der Kombination aus menschlicher Kreativität und technologischer Innovation.
                 """,
-                author: "Tech Writer",
-                dateAdded: Date().addingTimeInterval(-172800)
+                author: "Bildungsexperte",
+                dateAdded: Date().addingTimeInterval(-172800),
+                sourceLanguage: "de",
+                targetLanguage: "en",
+                difficultyLevel: .intermediate
+            ),
+            Article(
+                title: "料理の基本",
+                content: """
+                料理を始める前に、基本的な調理器具と材料を準備することが重要です。
+                
+                必要な調理器具：
+                • 包丁とまな板
+                • フライパンと鍋
+                • 計量カップとスプーン
+                • ボウルとざる
+                
+                基本的な調理技術を学ぶことで、美味しい料理を作ることができます。練習を重ねることが上達の秘訣です。
+                """,
+                author: "料理の先生",
+                dateAdded: Date().addingTimeInterval(-259200),
+                sourceLanguage: "ja",
+                targetLanguage: "en",
+                difficultyLevel: .advanced
+            ),
+            Article(
+                title: "La Tecnología en la Educación",
+                content: """
+                La tecnología está transformando la educación de maneras nunca antes vistas. Los estudiantes ahora tienen acceso a recursos de aprendizaje ilimitados.
+                
+                Beneficios clave:
+                
+                • Aprendizaje personalizado
+                • Acceso global a la información
+                • Herramientas interactivas
+                • Colaboración en tiempo real
+                
+                Los educadores deben adaptarse a estos cambios para preparar a los estudiantes para el futuro.
+                """,
+                author: "Profesor de Tecnología",
+                dateAdded: Date().addingTimeInterval(-345600),
+                sourceLanguage: "es",
+                targetLanguage: "en",
+                difficultyLevel: .intermediate
             )
         ]
         saveArticles()

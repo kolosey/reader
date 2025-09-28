@@ -2,35 +2,62 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var dataManager = DataManager.shared
+    @StateObject private var translationService = TranslationService.shared
     @State private var selectedArticle: Article?
     @State private var showingAddArticle = false
     @State private var searchText = ""
     @State private var showingFavorites = false
+    @State private var selectedLanguage = "all"
+    @State private var selectedDifficulty = "all"
     
     var filteredArticles: [Article] {
-        let articles = showingFavorites ? dataManager.articles.filter { $0.isFavorite } : dataManager.articles
+        var articles = showingFavorites ? dataManager.articles.filter { $0.isFavorite } : dataManager.articles
         
-        if searchText.isEmpty {
-            return articles.sorted { $0.dateAdded > $1.dateAdded }
-        } else {
-            return articles.filter { article in
+        // Filter by language
+        if selectedLanguage != "all" {
+            articles = articles.filter { $0.sourceLanguage == selectedLanguage }
+        }
+        
+        // Filter by difficulty
+        if selectedDifficulty != "all" {
+            articles = articles.filter { $0.difficultyLevel.rawValue.lowercased() == selectedDifficulty }
+        }
+        
+        // Filter by search text
+        if !searchText.isEmpty {
+            articles = articles.filter { article in
                 article.title.localizedCaseInsensitiveContains(searchText) ||
                 article.content.localizedCaseInsensitiveContains(searchText) ||
                 article.author.localizedCaseInsensitiveContains(searchText) ||
                 article.tags.contains { $0.localizedCaseInsensitiveContains(searchText) }
-            }.sorted { $0.dateAdded > $1.dateAdded }
+            }
         }
+        
+        return articles.sorted { $0.dateAdded > $1.dateAdded }
+    }
+    
+    var availableLanguages: [String] {
+        let languages = Set(dataManager.articles.map { $0.sourceLanguage })
+        return ["all"] + languages.sorted()
     }
     
     var body: some View {
         NavigationSplitView {
             VStack {
+                // Language and Difficulty Filters
+                FilterBar(
+                    selectedLanguage: $selectedLanguage,
+                    selectedDifficulty: $selectedDifficulty,
+                    availableLanguages: availableLanguages
+                )
+                .padding(.horizontal)
+                
                 SearchBar(text: $searchText)
                     .padding(.horizontal)
                 
                 List {
                     ForEach(filteredArticles) { article in
-                        ArticleRow(article: article) {
+                        LanguageArticleRow(article: article) {
                             toggleFavorite(article)
                         }
                         .onTapGesture {
@@ -41,7 +68,7 @@ struct ContentView: View {
                 }
                 .listStyle(PlainListStyle())
             }
-            .navigationTitle("Reader")
+            .navigationTitle("Language Reader")
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(action: {
@@ -61,17 +88,30 @@ struct ContentView: View {
                 }
             }
             .sheet(isPresented: $showingAddArticle) {
-                AddArticleView { article in
+                AddLanguageArticleView { article in
                     dataManager.addArticle(article)
                 }
             }
         } detail: {
             if let article = selectedArticle {
-                ArticleDetailView(article: article)
+                LanguageArticleDetailView(article: article)
             } else {
-                Text("Select an article to read")
-                    .foregroundColor(.secondary)
-                    .font(.title2)
+                VStack(spacing: 20) {
+                    Image(systemName: "book.fill")
+                        .font(.system(size: 60))
+                        .foregroundColor(.secondary)
+                    
+                    Text("Select an article to start reading")
+                        .foregroundColor(.secondary)
+                        .font(.title2)
+                        .multilineTextAlignment(.center)
+                    
+                    Text("Choose from your collection of foreign language articles and practice reading with instant translations.")
+                        .foregroundColor(.secondary)
+                        .font(.body)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+                }
             }
         }
     }
@@ -107,16 +147,21 @@ struct SearchBar: View {
     }
 }
 
-struct ArticleRow: View {
+struct LanguageArticleRow: View {
     let article: Article
     let onFavoriteToggle: () -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(article.title)
-                    .font(.headline)
-                    .lineLimit(2)
+                HStack(spacing: 8) {
+                    Text(article.languageFlag)
+                        .font(.title2)
+                    
+                    Text(article.title)
+                        .font(.headline)
+                        .lineLimit(2)
+                }
                 
                 Spacer()
                 
@@ -139,7 +184,16 @@ struct ArticleRow: View {
                 
                 Spacer()
                 
-                Text("\(article.readingTime) min read")
+                // Difficulty badge
+                Text(article.difficultyLevel.rawValue)
+                    .font(.caption2)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(getDifficultyColor(article.difficultyLevel).opacity(0.2))
+                    .foregroundColor(getDifficultyColor(article.difficultyLevel))
+                    .cornerRadius(4)
+                
+                Text("\(article.readingTime) min")
                     .font(.caption)
                     .foregroundColor(.secondary)
                 
@@ -166,18 +220,48 @@ struct ArticleRow: View {
         }
         .padding(.vertical, 4)
     }
+    
+    private func getDifficultyColor(_ level: DifficultyLevel) -> Color {
+        switch level {
+        case .beginner: return .green
+        case .intermediate: return .orange
+        case .advanced: return .red
+        }
+    }
 }
 
-struct ArticleDetailView: View {
+struct LanguageArticleDetailView: View {
     let article: Article
+    @StateObject private var translationService = TranslationService.shared
+    @State private var showingTranslation = false
+    @State private var translatedTitle = ""
+    @State private var translatedContent = ""
+    @State private var isTranslating = false
     
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(article.title)
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
+                    HStack {
+                        Text(article.languageFlag)
+                            .font(.largeTitle)
+                        
+                        VStack(alignment: .leading) {
+                            Text(article.title)
+                                .font(.largeTitle)
+                                .fontWeight(.bold)
+                            
+                            Text(translationService.getLanguageName(for: article.sourceLanguage))
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 2)
+                                .background(Color.gray.opacity(0.1))
+                                .cornerRadius(4)
+                        }
+                        
+                        Spacer()
+                    }
                     
                     HStack {
                         Text("By \(article.author)")
@@ -186,6 +270,10 @@ struct ArticleDetailView: View {
                         
                         Spacer()
                         
+                        Text("\(article.readingTime) min read")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        
                         Text(article.dateAdded, style: .date)
                             .font(.caption)
                             .foregroundColor(.secondary)
@@ -193,11 +281,66 @@ struct ArticleDetailView: View {
                 }
                 .padding(.bottom)
                 
+                // Translation Toggle
+                HStack {
+                    Button(action: toggleTranslation) {
+                        HStack {
+                            Image(systemName: "globe")
+                            Text(showingTranslation ? "Hide Translation" : "Show Translation")
+                        }
+                        .font(.subheadline)
+                        .foregroundColor(.blue)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.blue.opacity(0.1))
+                        .cornerRadius(8)
+                    }
+                    
+                    Spacer()
+                    
+                    if showingTranslation {
+                        Text("🇺🇸 English")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                
                 Divider()
                 
-                Text(article.content)
-                    .font(.body)
-                    .lineSpacing(4)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(article.content)
+                        .font(.body)
+                        .lineSpacing(4)
+                    
+                    if showingTranslation {
+                        Divider()
+                        
+                        if isTranslating {
+                            HStack {
+                                ProgressView()
+                                    .scaleEffect(0.8)
+                                Text("Translating...")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                            .padding()
+                        } else {
+                            VStack(alignment: .leading, spacing: 8) {
+                                if !translatedTitle.isEmpty {
+                                    Text(translatedTitle)
+                                        .font(.title2)
+                                        .fontWeight(.semibold)
+                                        .foregroundColor(.blue)
+                                }
+                                
+                                Text(translatedContent)
+                                    .font(.body)
+                                    .lineSpacing(4)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                }
                 
                 Spacer(minLength: 100)
             }
@@ -211,16 +354,98 @@ struct ArticleDetailView: View {
                 }
             }
         }
+        .onAppear {
+            if showingTranslation && translatedContent.isEmpty {
+                translateContent()
+            }
+        }
+    }
+    
+    private func toggleTranslation() {
+        showingTranslation.toggle()
+        if showingTranslation && translatedContent.isEmpty {
+            translateContent()
+        }
+    }
+    
+    private func translateContent() {
+        isTranslating = true
+        
+        Task {
+            let translatedTitleResult = await translationService.translateText(
+                article.title,
+                from: article.sourceLanguage,
+                to: article.targetLanguage
+            )
+            
+            let translatedContentResult = await translationService.translateText(
+                article.content,
+                from: article.sourceLanguage,
+                to: article.targetLanguage
+            )
+            
+            await MainActor.run {
+                self.translatedTitle = translatedTitleResult
+                self.translatedContent = translatedContentResult
+                self.isTranslating = false
+            }
+        }
     }
 }
 
-struct AddArticleView: View {
+struct FilterBar: View {
+    @Binding var selectedLanguage: String
+    @Binding var selectedDifficulty: String
+    let availableLanguages: [String]
+    @StateObject private var translationService = TranslationService.shared
+    
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Text("Language:")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                
+                Picker("Language", selection: $selectedLanguage) {
+                    Text("All Languages").tag("all")
+                    ForEach(availableLanguages.filter { $0 != "all" }, id: \.self) { language in
+                        HStack {
+                            Text(translationService.getLanguageFlag(for: language))
+                            Text(translationService.getLanguageName(for: language))
+                        }.tag(language)
+                    }
+                }
+                .pickerStyle(MenuPickerStyle())
+                
+                Spacer()
+                
+                Text("Difficulty:")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                
+                Picker("Difficulty", selection: $selectedDifficulty) {
+                    Text("All Levels").tag("all")
+                    ForEach(DifficultyLevel.allCases, id: \.self) { level in
+                        Text(level.rawValue).tag(level.rawValue.lowercased())
+                    }
+                }
+                .pickerStyle(MenuPickerStyle())
+            }
+        }
+    }
+}
+
+struct AddLanguageArticleView: View {
     @Environment(\.dismiss) private var dismiss
+    @StateObject private var translationService = TranslationService.shared
     @State private var title = ""
     @State private var content = ""
     @State private var author = ""
     @State private var tags = ""
     @State private var isFavorite = false
+    @State private var selectedSourceLanguage = "auto"
+    @State private var selectedTargetLanguage = "en"
+    @State private var selectedDifficulty = DifficultyLevel.beginner
     
     let onSave: (Article) -> Void
     
@@ -233,6 +458,33 @@ struct AddArticleView: View {
                     Toggle("Mark as Favorite", isOn: $isFavorite)
                 }
                 
+                Section(header: Text("Language Settings")) {
+                    Picker("Source Language", selection: $selectedSourceLanguage) {
+                        Text("Auto-detect").tag("auto")
+                        ForEach(translationService.supportedLanguages, id: \.code) { language in
+                            HStack {
+                                Text(language.flag)
+                                Text(language.name)
+                            }.tag(language.code)
+                        }
+                    }
+                    
+                    Picker("Target Language", selection: $selectedTargetLanguage) {
+                        ForEach(translationService.supportedLanguages, id: \.code) { language in
+                            HStack {
+                                Text(language.flag)
+                                Text(language.name)
+                            }.tag(language.code)
+                        }
+                    }
+                    
+                    Picker("Difficulty Level", selection: $selectedDifficulty) {
+                        ForEach(DifficultyLevel.allCases, id: \.self) { level in
+                            Text(level.rawValue).tag(level)
+                        }
+                    }
+                }
+                
                 Section(header: Text("Tags")) {
                     TextField("Enter tags separated by commas", text: $tags)
                         .textFieldStyle(RoundedBorderTextFieldStyle())
@@ -243,7 +495,7 @@ struct AddArticleView: View {
                         .frame(minHeight: 200)
                 }
             }
-            .navigationTitle("Add Article")
+            .navigationTitle("Add Language Article")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -264,7 +516,10 @@ struct AddArticleView: View {
                             author: author.isEmpty ? "Unknown" : author,
                             dateAdded: Date(),
                             isFavorite: isFavorite,
-                            tags: tagArray
+                            tags: tagArray,
+                            sourceLanguage: selectedSourceLanguage,
+                            targetLanguage: selectedTargetLanguage,
+                            difficultyLevel: selectedDifficulty
                         )
                         onSave(article)
                         dismiss()
